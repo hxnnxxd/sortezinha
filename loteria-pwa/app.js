@@ -4,7 +4,6 @@ const L={
  quina:{nome:'Quina',max:80,k:5,preco:3,rep:1},
  maismilionaria:{nome:'+Milionária',max:50,k:6,preco:6,rep:2,trevos:true},
  lotomania:{nome:'Lotomania',max:100,k:20,marca:50,preco:3,rep:28,base:1}};
-const PLANOS={mix:{megasena:4,maismilionaria:4,lotofacil:8,quina:4,lotomania:4},maismilionaria:{maismilionaria:16},lotomania:{lotomania:33},lotofacil:{lotofacil:28},megasena:{megasena:16},quina:{quina:33}};
 const soma=a=>a.reduce((x,y)=>x+y,0), pares=a=>a.filter(n=>n%2==0).length;
 
 function limpar(json,cfg){
@@ -57,26 +56,34 @@ if(typeof document!='undefined'){
    const d=validar(limpar(await r.json(),L[id]),L[id]);guardar(id,d);return d;
   }catch{const d=mem[id]||ler(id);if(d)return d;throw Error('Não foi possível baixar o histórico da '+L[id].nome+'. Tente de novo ou importe um arquivo.')}
  }
+ let aba='megasena',vez=0;
+ const limpaTela=()=>{vez++;texto='';$('saida').innerHTML='';$('status').textContent='';$('copiar').hidden=true;$('copiar').textContent='Copiar jogos';$('gerar').disabled=false};
+ document.querySelectorAll('[role=tab]').forEach(t=>t.onclick=()=>{
+  aba=t.dataset.id;document.querySelectorAll('[role=tab]').forEach(o=>o.setAttribute('aria-selected',o==t));limpaTela();
+ });
  $('gerar').onclick=async()=>{
-  $('gerar').disabled=true;$('status').textContent='Baixando histórico…';$('saida').innerHTML='';$('copiar').hidden=true;
+  const qtd=Number($('qtd').value);limpaTela();
+  if(!Number.isInteger(qtd)||qtd<1||qtd>100){$('status').textContent='Digite um número de 1 a 100.';return}
+  const id=aba,cfg=L[id],minha=vez;
+  $('gerar').disabled=true;$('status').textContent='Baixando histórico…';
   try{
-   let html='',total=0,info=[];texto='';
-   for(const [id,qtd] of Object.entries(PLANOS[$('plano').value])){
-    const cfg=L[id],d=await historico(id),u=d[d.length-1],jogos=gerar(d,cfg,qtd);
-    info.push(`${cfg.nome}: ${d.length} sorteios, até o concurso ${u.c} (${u.data})`);
-    jogos.forEach((j,i)=>{total+=cfg.preco;const n=j.map(x=>String(x-(cfg.base||0)).padStart(2,'0'));
-     const tv=cfg.trevos?' | trevos '+trevos(d).join(' e '):'';
-     texto+=`${cfg.nome} ${i+1}: ${n.join(' ')}${tv}\n`;
-     html+=`<article>${cfg.nome}, jogo ${i+1}<br>${n.map(x=>`<b class="n">${x}</b>`).join('')}${tv}</article>`});
-   }
+   const d=await historico(id);if(minha!=vez)return;
+   const u=d[d.length-1],jogos=gerar(d,cfg,qtd);let html='';
+   jogos.forEach((j,i)=>{
+    const n=j.map(x=>String(x-(cfg.base||0)).padStart(2,'0'));
+    const tv=cfg.trevos?' | trevos '+trevos(d).join(' e '):'';
+    texto+=`${cfg.nome} ${i+1}: ${n.join(' ')}${tv}\n`;
+    html+=`<article>Jogo ${i+1}<br>${n.map(x=>`<b class="n">${x}</b>`).join('')}${tv}</article>`;
+   });
    $('saida').innerHTML=html;$('copiar').hidden=false;
-   $('status').textContent=`Total: R$ ${total.toFixed(2).replace('.',',')}. ${info.join('; ')}.`;
-  }catch(e){$('status').textContent=e.message}
+   const custo=(jogos.length*cfg.preco).toFixed(2).replace('.',',');
+   $('status').textContent=`${jogos.length} jogos, custo de R$ ${custo}. ${d.length} sorteios, até o concurso ${u.c} (${u.data}).`;
+  }catch(e){if(minha!=vez)return;$('status').textContent=e.message}
   $('gerar').disabled=false;
  };
  $('copiar').onclick=()=>navigator.clipboard.writeText(texto).then(()=>$('copiar').textContent='Jogos copiados');
- $('arq').onchange=async e=>{const id=$('qual').value;
+ $('arq').onchange=async e=>{const id=aba;
   try{guardar(id,validar(limpar(JSON.parse(await e.target.files[0].text()),L[id]),L[id]));$('status').textContent='Histórico importado.'}
   catch(err){$('status').textContent='Arquivo inválido: '+err.message}};
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-}else module.exports={L,PLANOS,gerar,trevos};
+}else module.exports={L,gerar,trevos};

@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cem Reais: gerador de jogos</title>
+<title>Meus jogos: gerador de loteria</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14532d">
 <style>
 :root{color-scheme:light dark;--bg:#eef3ee;--card:#fff;--tx:#10241a;--ac:#14532d;--hi:#f2c230}
@@ -12,23 +12,24 @@ button{background:var(--ac);color:#fff;border:0;font-weight:700}
 article{background:var(--card);border-left:6px solid var(--hi);padding:.8rem;margin:.6rem 0}
 b.n{display:inline-grid;place-items:center;width:2rem;height:2rem;margin:2px;border-radius:50%;background:var(--ac);color:#fff;font-size:.9rem}
 small{opacity:.8}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:3px solid var(--ac);margin:.8rem 0}
+nav button{width:auto;flex:1;margin:0;background:var(--card);color:var(--tx);border-radius:8px 8px 0 0;padding:.6rem}
+nav button[aria-selected=true]{background:var(--ac);color:#fff}
 </style>
-<h1>R$ 100<br>em jogos</h1>
+<h1>Meus jogos</h1>
 <p>Jogos montados a partir de todos os sorteios. O histórico não muda a chance de acertar: cada sorteio é independente.</p>
-<label>Como dividir o dinheiro
-<select id="plano">
-<option value="mix">Misto com as 5 loterias (R$ 100)</option>
-<option value="maismilionaria">16 jogos de +Milionária (R$ 96)</option>
-<option value="lotomania">33 jogos de Lotomania (R$ 99)</option>
-<option value="lotofacil">28 jogos de Lotofácil (R$ 98)</option>
-<option value="megasena">16 jogos de Mega-Sena (R$ 96)</option>
-<option value="quina">33 jogos de Quina (R$ 99)</option>
-</select></label>
+<nav role="tablist" aria-label="Loteria">
+<button role="tab" data-id="megasena" aria-selected="true">Mega-Sena</button>
+<button role="tab" data-id="lotofacil" aria-selected="false">Lotofácil</button>
+<button role="tab" data-id="quina" aria-selected="false">Quina</button>
+<button role="tab" data-id="lotomania" aria-selected="false">Lotomania</button>
+<button role="tab" data-id="maismilionaria" aria-selected="false">+Milionária</button>
+</nav>
+<label>Quantos jogos (1 a 100)<input type="number" id="qtd" min="1" max="100" value="5" inputmode="numeric"></label>
 <button id="gerar">Gerar jogos</button>
 <button id="copiar" hidden>Copiar jogos</button>
 <p id="status" role="status"></p><div id="saida"></div>
 <details><summary>Sem conexão com a API? Importe um arquivo</summary>
-<p><small>JSON com a lista de concursos (campos "concurso", "dezenas" e, na +Milionária, "trevos"). Escolha a loteria e o arquivo.</small></p>
-<select id="qual"><option value="megasena">Mega-Sena</option><option value="lotofacil">Lotofácil</option><option value="quina">Quina</option><option value="maismilionaria">+Milionária</option><option value="lotomania">Lotomania</option></select>
+<p><small>JSON com a lista de concursos (campos "concurso", "dezenas" e, na +Milionária, "trevos"). Vale para a aba selecionada.</small></p>
 <input type="file" id="arq" accept=".json"></details>
 <script src="app.js"></script></html>
